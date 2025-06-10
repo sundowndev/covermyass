@@ -3,13 +3,15 @@ package find
 import (
 	"context"
 	"fmt"
-	"github.com/bmatcuk/doublestar/v4"
-	"github.com/sirupsen/logrus"
-	"github.com/sundowndev/covermyass/v2/lib/filter"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/bmatcuk/doublestar/v4"
+	"github.com/sirupsen/logrus"
+	"github.com/sundowndev/covermyass/v2/lib/filter"
+	"github.com/sundowndev/covermyass/v2/osutils"
 )
 
 type Finder interface {
@@ -46,9 +48,9 @@ func (f *finder) Run(ctx context.Context, paths []string) ([]FileInfo, error) {
 			continue
 		}
 
-		var formattedPattern string
-		if strings.Split(pattern, "")[0] == string(os.PathSeparator) {
-			formattedPattern = strings.Join(strings.Split(pattern, "")[1:], "")
+		var formattedPattern string = pattern
+		if current := osutils.CurrentOS(); strings.HasPrefix(pattern, current.RootPath) {
+			formattedPattern = strings.TrimPrefix(formattedPattern, current.RootPath)
 		}
 
 		// TODO(sundowndev): run this in a goroutine?
